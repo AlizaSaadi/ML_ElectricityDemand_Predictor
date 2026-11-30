@@ -1,6 +1,18 @@
-A Machine learning-powered web application to forecast hourly electricity demand across multiple cities. Integrates time series forecasting with clustering analysis to reveal demand-weather patterns and provides an interactive dashboard for visual insights.
+# ML Electricity Demand Predictor
 
----
+A machine learning-powered web application that forecasts hourly electricity demand across multiple U.S. cities. It combines time series forecasting (XGBoost) with weather-demand clustering (KMeans) to reveal demand patterns, and serves the results through an interactive Flask dashboard.
+
+## Table of Contents
+
+- [Features](#features)
+- [Dataset](#dataset)
+- [How It Works](#how-it-works)
+- [Tech Stack](#tech-stack)
+- [Installation](#installation)
+- [Usage](#usage)
+- [Project Structure](#project-structure)
+- [Dashboard Visualizations](#dashboard-visualizations)
+- [License](#license)
 
 ## Features
 
@@ -9,74 +21,96 @@ A Machine learning-powered web application to forecast hourly electricity demand
 - Time series feature engineering (lag, rolling, cyclical encoding)
 - Interactive dashboard for input selection, forecasts, clustering results, and model performance
 
----
-
 ## Dataset
 
 The dataset, sourced from Kaggle, includes:
 
-- Datetime: Timestamp of the observation
-- City: Identifier for the U.S. city
-- Demand (MW): Electricity demand in megawatts
-- Weather variables: Temperature, humidity, wind speed, pressure, etc.
+- **Datetime** — timestamp of the observation
+- **City** — identifier for the U.S. city
+- **Demand (MW)** — electricity demand in megawatts
+- **Weather variables** — temperature, humidity, wind speed, pressure, etc.
 
----
+## How It Works
 
-## Preprocessing
+```mermaid
+flowchart LR
+    A[Raw CSV data\ndemand + weather] --> B[Feature engineering\nlag, rolling stats, cyclical encoding]
+    B --> C[Temporal train/test split]
+    C --> D[XGBoost Regressor\n+ GridSearchCV / TimeSeriesSplit]
+    C --> E[Naive baseline\nprevious-hour demand]
+    B --> F[KMeans clustering\non demand + weather features]
+    F --> G[PCA projection\n2D visualization]
+    D --> H[Flask web app]
+    E --> H
+    G --> H
+    H --> I[Interactive dashboard\nforecast + cluster plots + metrics]
+```
 
-- Missing Values:
-  - Numerical: Imputed using the median
-  - Categorical: Imputed using the most frequent value
-- Feature Engineering:
-  - Extracted hour, day of week, and month
-  - Applied sine/cosine transformations for cyclic features (hour, month)
-  - Created lag features (e.g., previous hour demand)
-  - Calculated rolling statistics (mean and standard deviation)
+**Preprocessing**
+- Numerical missing values imputed with the median; categorical with the most frequent value
+- Extracted hour, day of week, and month; sine/cosine transforms for cyclic features (hour, month)
+- Lag features (e.g. previous-hour demand) and rolling mean/std statistics
 
----
+**Forecasting model**
+- Model: `XGBRegressor`, compared against a naive (previous-hour) baseline
+- Validation: `TimeSeriesSplit`
+- Hyperparameter tuning: `GridSearchCV` over `n_estimators`, `max_depth`, `learning_rate`
+- Evaluation metrics: MAE, RMSE, MAPE
 
-## Forecasting Model
+**Clustering component**
+- Normalization via `StandardScaler` / `normalize` on demand and weather features
+- Algorithm: `KMeans`, with cluster quality assessed via Silhouette, Calinski-Harabasz, and Davies-Bouldin scores
+- Dimensionality reduction via PCA for 2D visualization
 
-- Model: `XGBoostRegressor`
-- Baseline: Naive model using previous hour demand
-- Validation: `TimeSeriesSplit` (5 splits)
-- Hyperparameter Tuning: `GridSearchCV` over:
-  - n_estimators: [100, 200, 300]
-  - max_depth: [3, 5, 7]
-  - learning_rate: [0.01, 0.1, 0.2]
-- Evaluation Metrics:
-  - MAE (Mean Absolute Error)
-  - RMSE (Root Mean Squared Error)
-  - MAPE (Mean Absolute Percentage Error)
+## Tech Stack
 
----
+- **Backend:** Flask
+- **Frontend:** HTML, Bootstrap
+- **Data handling:** Pandas, NumPy
+- **Machine learning:** Scikit-learn, XGBoost
+- **Visualization:** Matplotlib, Seaborn (rendered to the page as base64-encoded images)
 
-## Clustering Component
+## Installation
 
-- Normalization: `StandardScaler` applied to demand and weather features
-- Algorithm: `KMeans`
-- Optimal cluster count selected using:
-  - Silhouette Score
-  - Calinski-Harabasz Index
-  - Davies-Bouldin Index
-- Dimensionality Reduction: PCA for 2D visualization
+```bash
+git clone https://github.com/AlizaSaadi/ML_ElectricityDemand_Predictor.git
+cd ML_ElectricityDemand_Predictor/frontend
+pip install flask pandas numpy scikit-learn xgboost matplotlib seaborn joblib
+```
 
----
+Place the processed dataset at `frontend/data/processed (1).csv` (expected by `app.py`).
 
-## Web Application Architecture
+## Usage
 
-- Backend: Flask
-- Frontend: HTML, CSS, Bootstrap
-- Data Handling: Pandas, NumPy
-- Visualization: Matplotlib, Seaborn, Base64 for plot transfer
-- Machine Learning: Scikit-learn, XGBoost
+```bash
+cd frontend
+python app.py
+```
 
----
+The app starts a local Flask server (default `http://127.0.0.1:5000`). On load, it trains an XGBoost model on the available history, then lets you filter by city, date range, and cluster count to regenerate forecasts and cluster plots.
+
+## Project Structure
+
+```
+ML_ElectricityDemand_Predictor/
+├── backend-notebook.ipynb        # Exploration / model development notebook
+├── frontend/
+│   ├── app.py                    # Flask app: training, inference, clustering, routes
+│   ├── best_xgb_model.joblib     # Serialized trained XGBoost pipeline
+│   ├── final_backend (1).ipynb   # Backend development notebook
+│   └── templates/
+│       └── index.html            # Dashboard UI
+└── LICENSE
+```
 
 ## Dashboard Visualizations
 
-- Actual vs. Predicted demand (XGBoost and Naive)
-- Clustering (PCA 2D plot)
-- Feature distribution across clusters
-- Metric summaries for both forecasting and clustering
-- Interactive set-up with filter adjustments
+- Actual vs. predicted demand (XGBoost vs. naive baseline)
+- Feature importance from the trained XGBoost model
+- Clustering results via PCA 2D projection, colored by cluster and by city
+- Cluster quality metrics and cluster size breakdown
+- Interactive filters for city, date range, and number of clusters
+
+## License
+
+Released under the [MIT License](LICENSE).
