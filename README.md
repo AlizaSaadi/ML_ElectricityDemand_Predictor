@@ -1,5 +1,14 @@
 # ML Electricity Demand Predictor
 
+[![Python](https://img.shields.io/badge/Python-3776AB?style=flat&logoColor=white&logo=python)](https://www.python.org/)
+[![Flask](https://img.shields.io/badge/Flask-000000?style=flat&logoColor=white&logo=flask)](https://flask.palletsprojects.com/)
+[![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?style=flat&logoColor=white&logo=scikitlearn)](https://scikit-learn.org/)
+[![XGBoost](https://img.shields.io/badge/XGBoost-337AB7?style=flat)](https://xgboost.ai/)
+[![pandas](https://img.shields.io/badge/pandas-150458?style=flat&logoColor=white&logo=pandas)](https://pandas.pydata.org/)
+[![NumPy](https://img.shields.io/badge/NumPy-013243?style=flat&logoColor=white&logo=numpy)](https://numpy.org/)
+[![Matplotlib](https://img.shields.io/badge/Matplotlib-11557C?style=flat)](https://matplotlib.org/)
+[![Seaborn](https://img.shields.io/badge/Seaborn-3776AB?style=flat)](https://seaborn.pydata.org/)
+
 A machine learning-powered web application that forecasts hourly electricity demand across multiple U.S. cities. It combines time series forecasting (XGBoost) with weather-demand clustering (KMeans) to reveal demand patterns, and serves the results through an interactive Flask dashboard.
 
 ## Table of Contents
